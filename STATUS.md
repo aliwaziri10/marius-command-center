@@ -1,6 +1,6 @@
 # Marius Status
-Updated: 2026-12-04 10:42 UTC
+Updated: 2026-12-04 16:54 UTC
 
 Topics: 585
-Scripts by status: uploaded=21, images_generated=125, pending=1
-Latest script: 8f87259c — pending (0 clips)
+Scripts by status: uploaded=21, images_generated=126
+Latest script: 8f87259c — images_generated (0 clips)
