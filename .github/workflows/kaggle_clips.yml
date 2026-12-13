@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install -r requirements.txt kaggle
+        run: pip install -r requirements.txt six kaggle
       - name: B2 preflight
         env:
           B2_ENDPOINT_URL: ${{ secrets.B2_ENDPOINT_URL }}
