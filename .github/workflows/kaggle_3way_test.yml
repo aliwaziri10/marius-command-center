@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Kaggle tool
-        run: pip install kaggle
+        run: pip install six kaggle
       - name: Set up Kaggle login
         run: |
           mkdir -p ~/.kaggle
