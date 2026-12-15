@@ -1,0 +1,104 @@
+name: Clip Audio Check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clip-audio-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install dependencies
+        run: pip install boto3 requests
+      - name: Check the saved Agnes clips for sound
+        env:
+          B2_ENDPOINT_URL: ${{ secrets.B2_ENDPOINT_URL }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+          sys.path.insert(0, "scripts")
+          import storage_b2
+
+          KEYS = [
+              "cb18b7c2-3fd2-4056-bfed-9fb9b9d1be21/shot_000.mp4",
+              "f90838f7-b62c-4687-8dae-e780e0bfbc35/shot_000.mp4",
+          ]
+          report = ["## Clip audio check", ""]
+
+          for key in KEYS:
+              local = "/tmp/" + key.replace("/", "_")
+              report.append("### " + key)
+              try:
+                  storage_b2.download_to_file(key, local)
+              except Exception as e:
+                  report.append("- DOWNLOAD FAILED: " + str(e))
+                  report.append("")
+                  continue
+              size_mb = os.path.getsize(local) / 1048576
+              probe = subprocess.run(
+                  ["ffprobe", "-v", "error", "-show_entries",
+                   "stream=codec_type,codec_name:format=duration",
+                   "-of", "json", local],
+                  capture_output=True, text=True,
+              )
+              info = json.loads(probe.stdout or "{}")
+              streams = info.get("streams", [])
+              audio = [s for s in streams if s.get("codec_type") == "audio"]
+              duration = float(info.get("format", {}).get("duration", 0) or 0)
+              report.append("- file size: %.1f MB, length: %.1f s" % (size_mb, duration))
+              if not audio:
+                  report.append("- SOUND TRACK: NONE (this clip has no audio at all)")
+              else:
+                  vol = subprocess.run(
+                      ["ffmpeg", "-hide_banner", "-i", local, "-vn",
+                       "-af", "volumedetect", "-f", "null", "-"],
+                      capture_output=True, text=True,
+                  ).stderr
+                  mean = re.search(r"mean_volume: (\S+) dB", vol)
+                  peak = re.search(r"max_volume: (\S+) dB", vol)
+                  report.append("- SOUND TRACK: YES (%s)" % audio[0].get("codec_name"))
+                  report.append("- average loudness: %s dB, loudest point: %s dB (about -91 dB means silence)" % (
+                      mean.group(1) if mean else "unknown",
+                      peak.group(1) if peak else "unknown"))
+              freeze = subprocess.run(
+                  ["ffmpeg", "-hide_banner", "-i", local, "-vf",
+                   "freezedetect=n=-60dB:d=2", "-an", "-f", "null", "-"],
+                  capture_output=True, text=True,
+              ).stderr
+              starts = [float(x) for x in re.findall(r"freeze_start: (\S+)", freeze)]
+              ends = [float(x) for x in re.findall(r"freeze_duration: (\S+)", freeze)]
+              frozen_total = 0.0
+              for i, start in enumerate(starts):
+                  if i < len(ends):
+                      frozen_total += ends[i]
+                  else:
+                      frozen_total += max(duration - start, 0.0)
+              if starts:
+                  report.append("- FROZEN PICTURE: %d stretch(es), %.1f s frozen in total (a freeze that runs to the end of the clip is counted too)" % (
+                      len(starts), frozen_total))
+              else:
+                  report.append("- frozen picture: none found")
+              report.append("")
+
+          text = "\n".join(report)
+          print(text)
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a") as f:
+                  f.write(text + "\n")
+          PY
