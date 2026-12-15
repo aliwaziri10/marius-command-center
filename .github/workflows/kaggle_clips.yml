@@ -62,7 +62,7 @@ jobs:
           export KAGGLE_KEY="$(printf '%s' "$KAGGLE_KEY" | tr -d '[:space:]')"
           [ -z "$KAGGLE_KEY" ] && unset KAGGLE_KEY
           [ -z "$KAGGLE_API_TOKEN" ] && unset KAGGLE_API_TOKEN
-          python scripts/kaggle_clips.py
+          python scripts/kaggle_runner.py
       - name: Open issue on failure
         if: failure()
         env:
