@@ -1,5 +1,5 @@
 """
-Marius Command Center - Kaggle runner (2026-12-15).
+Marius Command Center - Kaggle runner (2026-12-15, rev 2).
 
 Runs the existing Kaggle video code (kaggle_clips.py) unchanged, with the
 "Agnes first, one engine per video" rules from engine_gate.py:
@@ -8,6 +8,10 @@ Runs the existing Kaggle video code (kaggle_clips.py) unchanged, with the
      (Collecting finished clips and assembling still happen.)
   3. Before the first batch of an unclaimed video, Kaggle claims it atomically so
      Agnes can never also work on it.
+  4. REV 2 - KAGGLE IS OFF BY DEFAULT: Zia's rule (2026-12-15) is that Kaggle may only be a
+     fallback once its picture quality is good (the first Kaggle video, 17fc73b3, was judged
+     unacceptable). Until KAGGLE_FALLBACK_ENABLED=1 is set in kaggle_clips.yml, Kaggle starts
+     no new batch at all. Collecting and assembling anything already on Kaggle still works.
 A video Kaggle already started keeps going on Kaggle until it is finished.
 """
 import os
@@ -28,6 +32,10 @@ def get_candidates():
 
 def push_batch(script, start):
     script_id = script["id"]
+    if os.environ.get("KAGGLE_FALLBACK_ENABLED", "0").strip() != "1":
+        kc.say("Kaggle fallback is switched off (its picture quality has not been approved yet); "
+               "no new Kaggle batch is started.")
+        return False
     if script.get("video_engine") != "kaggle":
         if gate.agnes_recently_active():
             kc.say("Agnes is generating videos right now, so Kaggle starts nothing new this run.")
