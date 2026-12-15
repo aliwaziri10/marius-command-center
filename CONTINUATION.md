@@ -1,4 +1,26 @@
+# Marius / Erased - Continuation Notes (2026-12-15 PART 8, AGNES FIRST, KAGGLE OFF BY DEFAULT, read this section FIRST)
+
+Times are UTC. Zia is in India (UTC+5:30). Re-verify against live GitHub and Supabase before acting. Supabase project: `iwgocbiqjjhlvkygmcir` (the database). Backblaze B2 holds the heavy files (clips, narration, videos).
+
+## PART 8 - what is true now (2026-12-15)
+- Agnes works again (probe issue #1760 on 2026-11-26; on 2026-12-15 a real run accepted script `cb18b7c2` shot 1). Agnes is free and is the MAIN video engine.
+- ZIA'S DECISION: Agnes first. Kaggle is only a fallback, and only after Zia has SEEN that its picture quality is good (the first Kaggle video `17fc73b3` was rejected). Never use Kaggle while Agnes is generating.
+- Kaggle is OFF by default: `scripts/kaggle_runner.py` starts no new Kaggle batch unless `KAGGLE_FALLBACK_ENABLED=1` is set in `.github/workflows/kaggle_clips.yml`. It is not set. Do not set it until Zia approves Kaggle quality.
+- ONE ENGINE PER VIDEO. New columns on `scripts`: `video_engine` (NULL, `agnes` or `kaggle`) and `agnes_last_clip_at`. Code: `scripts/engine_gate.py` (rules), `scripts/agnes_runner.py` (runs `video_generation.py` unchanged, only picks NULL/`agnes` scripts, stamps every saved clip), `scripts/kaggle_runner.py` (runs `kaggle_clips.py` unchanged, only NULL/`kaggle` scripts, idle for 3 hours after any Agnes clip). TODO F from PART 7 is DONE.
+- Workflows: `.github/workflows/agnes_clips.yml` (cron 15 and 45 past the hour, `timeout-minutes: 345`, runs `agnes_runner.py`) and `kaggle_clips.yml` (now runs `kaggle_runner.py`). Both share concurrency group `video-generation`, so they never overlap.
+- Reruns never regenerate saved clips: `video_generation.process_script` checks each saved clip in B2 and resumes from `video_next_index`. A long shot is built from several pieces that exist only inside one run, so `agnes_runner.py` starts no NEW shot after 270 minutes (`AGNES_NEW_SHOT_DEADLINE_MINUTES`), to avoid losing a half-made shot at the workflow time limit. Do not touch this existing logic.
+- Agnes retries when its queue is full: 3 tries, 60 s apart, then the run ends and the next one retries (set in `agnes_runner.py`).
+- Deleted 2026-12-15 as unnecessary: workflows `agnes_probe`, `kaggle_3way_test`, `narrator_voice_test`, `graphify_marius`, `update_status`; files `scripts/agnes_probe.py`, `scripts/update_status.py`, `scripts/silent_videos.py`, `scripts/cleanup_dead_storage.py`, `scripts/kaggle_video_test/` (all 4 files), `graphify-out/`, `STATUS.md`. 13 workflows remain, all in use. Kept on purpose: `stock_fallback.py` (imported by `clip_generation.py`, inert without `PIXABAY_API_KEY`), `b2_sweep.py`, `b2_preflight.py`, `verify_run_output.py`.
+- Backlog 2026-12-15: 126 scripts `images_generated` (none with clips), 21 `uploaded`.
+- Agnes shot 1 of `cb18b7c2` is 41.5 s and is built from 4 chained pieces: the "shots are far too long" problem (PART 7, TODO A) still matters for Agnes quality too. Not fixed.
+- Zia wants to SEE a good free Kaggle video before ever enabling the fallback. Kaggle free GPUs run open models (Wan 2.2 5B, LTX 2B); a T4 is slow. Earlier measurement: about 15 minutes per shot and about 7.5 GPU hours per video, quota about 30 h/week.
+- The old Agnes probe is gone; the Agnes workflow itself now shows whether Agnes works (run summary and failure issues).
+
+---
+
 # Marius / Erased - Continuation Notes (2026-11-18 PART 7, FIRST KAGGLE VIDEO REJECTED, FIXES MADE, TWO WORKFLOWS PAUSED, read this section FIRST)
+
+(PART 8 above is newer and wins wherever the two disagree.)
 
 Times are UTC. Zia is in India (UTC+5:30). Re-verify against live GitHub and Supabase before acting. Supabase project: `iwgocbiqjjhlvkygmcir`.
 Before creating or editing ANYTHING read `REPO_ACCESS_RULE.md` and `DEBUGGING_STANDARDS.md`. A session on 2026-11-12 skipped them and created extra dated files; that is the mistake behind this rewrite. Lawn Tales lives in `aliwaziri10/upgraded-journey` ONLY. Never use `adrian001234/upgraded-journey`.
@@ -35,7 +57,7 @@ B. GPU cost: PART 6 decision 1 (cap pieces per shot) still waits for Zia. With c
 C. `scripts/youtube_upload.py`: default privacy to private until Zia approves a Kaggle video. NOT done. Do not re-enable YouTube Upload before this.
 D. Re-enable Kaggle Video Generation (Zia clicks Enable workflow) only after A is live. Then redo `17fc73b3` and run `cb18b7c2`.
 E. Ask Zia whether the sound was acceptable.
-F. When the Agnes probe opens its issue, build "check Agnes first, one engine per video".
+F. When the Agnes probe opens its issue, build "check Agnes first, one engine per video". (DONE 2026-12-15, see PART 8.)
 G. Lawn Tales: `HANDOFF_2026-10-25_TLT_KAGGLE.md` has the plan (3D snail Mimsi). Repo is `aliwaziri10/upgraded-journey`; secrets must be set on THAT repo. Not started.
 Backlog (STATUS.md 2026-11-18 03:32): uploaded 21, images_generated 124, newest script has 0 clips. At about 7.5 GPU hours per video the queue only grows (PART 6 arithmetic).
 
