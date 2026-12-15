@@ -5,6 +5,8 @@
     "ACE_MUSIC_API_KEY",
     "AGNES_API_KEY",
     "AGNES_NEW_SHOT_DEADLINE_MINUTES",
+    "AGNES_QUEUE_FULL_MAX_ATTEMPTS",
+    "AGNES_QUEUE_FULL_WAIT_SECONDS",
     "B2_APPLICATION_KEY",
     "B2_BUCKET_NAME",
     "B2_ENDPOINT_URL",
@@ -286,7 +288,7 @@
       "functions": [
         {
           "name": "_save_progress",
-          "line": 39,
+          "line": 42,
           "args": [
             "script_id",
             "video_urls",
@@ -300,7 +302,7 @@
         },
         {
           "name": "_generate_shot_clip",
-          "line": 50,
+          "line": 53,
           "args": [],
           "calls": [
             "AgnesOverloadedError",
@@ -311,7 +313,9 @@
         }
       ],
       "env_vars": [
-        "AGNES_NEW_SHOT_DEADLINE_MINUTES"
+        "AGNES_NEW_SHOT_DEADLINE_MINUTES",
+        "AGNES_QUEUE_FULL_MAX_ATTEMPTS",
+        "AGNES_QUEUE_FULL_WAIT_SECONDS"
       ],
       "tables": []
     },
