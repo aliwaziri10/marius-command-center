@@ -1,6 +1,6 @@
 {
   "generated_by": "generate_codemap.py",
-  "file_count": 38,
+  "file_count": 41,
   "env_vars": [
     "ACE_MUSIC_API_KEY",
     "AGNES_API_KEY",
@@ -344,6 +344,27 @@
         "GITHUB_STEP_SUMMARY",
         "PROBE_POLL_MAX_SECONDS"
       ],
+      "tables": []
+    },
+    {
+      "path": "scripts/agnes_runner.py",
+      "functions": [
+        {
+          "name": "_save_progress",
+          "line": 30,
+          "args": [
+            "script_id",
+            "video_urls",
+            "next_index"
+          ],
+          "calls": [
+            "_orig_save_progress",
+            "mark_agnes_clip"
+          ],
+          "docstring": ""
+        }
+      ],
+      "env_vars": [],
       "tables": []
     },
     {
@@ -1437,6 +1458,114 @@
       "tables": []
     },
     {
+      "path": "scripts/engine_gate.py",
+      "functions": [
+        {
+          "name": "_iso",
+          "line": 28,
+          "args": [
+            "ts"
+          ],
+          "calls": [
+            "gmtime",
+            "strftime"
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "narration_ok",
+          "line": 32,
+          "args": [
+            "url"
+          ],
+          "calls": [
+            "close",
+            "get"
+          ],
+          "docstring": "True only if the narration file really downloads (HTTP 200)."
+        },
+        {
+          "name": "agnes_candidates",
+          "line": 45,
+          "args": [
+            "limit"
+          ],
+          "calls": [
+            "append",
+            "get",
+            "json",
+            "len",
+            "narration_ok",
+            "raise_for_status"
+          ],
+          "docstring": "Scripts Agnes may work on: ready, narration file really exists,"
+        },
+        {
+          "name": "agnes_recently_active",
+          "line": 65,
+          "args": [],
+          "calls": [
+            "_iso",
+            "get",
+            "json",
+            "len",
+            "print",
+            "raise_for_status",
+            "time"
+          ],
+          "docstring": "True if Agnes saved a clip recently. If Supabase cannot be read, answer True"
+        },
+        {
+          "name": "_claim",
+          "line": 82,
+          "args": [
+            "script_id",
+            "engine",
+            "extra",
+            "allowed_filter"
+          ],
+          "calls": [
+            "json",
+            "len",
+            "patch",
+            "print",
+            "raise_for_status",
+            "update"
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "mark_agnes_clip",
+          "line": 100,
+          "args": [
+            "script_id"
+          ],
+          "calls": [
+            "_claim",
+            "_iso",
+            "print",
+            "time"
+          ],
+          "docstring": "Called every time Agnes saves a clip: claims the video for Agnes (if unclaimed"
+        },
+        {
+          "name": "claim_kaggle",
+          "line": 114,
+          "args": [
+            "script_id"
+          ],
+          "calls": [
+            "_claim"
+          ],
+          "docstring": "Atomic claim of an unclaimed video for Kaggle. False if someone else won."
+        }
+      ],
+      "env_vars": [],
+      "tables": [
+        "scripts"
+      ]
+    },
+    {
       "path": "scripts/health_check.py",
       "functions": [
         {
@@ -2038,6 +2167,39 @@
             "max",
             "round",
             "seg_frames"
+          ],
+          "docstring": ""
+        }
+      ],
+      "env_vars": [],
+      "tables": []
+    },
+    {
+      "path": "scripts/kaggle_runner.py",
+      "functions": [
+        {
+          "name": "get_candidates",
+          "line": 25,
+          "args": [],
+          "calls": [
+            "_orig_get_candidates",
+            "get"
+          ],
+          "docstring": ""
+        },
+        {
+          "name": "push_batch",
+          "line": 29,
+          "args": [
+            "script",
+            "start"
+          ],
+          "calls": [
+            "_orig_push_batch",
+            "agnes_recently_active",
+            "claim_kaggle",
+            "get",
+            "say"
           ],
           "docstring": ""
         }
