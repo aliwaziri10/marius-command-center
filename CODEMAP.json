@@ -1,9 +1,10 @@
 {
   "generated_by": "generate_codemap.py",
-  "file_count": 34,
+  "file_count": 33,
   "env_vars": [
     "ACE_MUSIC_API_KEY",
     "AGNES_API_KEY",
+    "AGNES_NEW_SHOT_DEADLINE_MINUTES",
     "B2_APPLICATION_KEY",
     "B2_BUCKET_NAME",
     "B2_ENDPOINT_URL",
@@ -21,6 +22,7 @@
     "HF_TOKEN",
     "KAGGLE_BATCH_SHOTS",
     "KAGGLE_BUDGET_MINUTES",
+    "KAGGLE_FALLBACK_ENABLED",
     "KAGGLE_USERNAME",
     "PIXABAY_API_KEY",
     "STOCK_FALLBACK_AGNES_TRIES",
@@ -284,7 +286,7 @@
       "functions": [
         {
           "name": "_save_progress",
-          "line": 30,
+          "line": 39,
           "args": [
             "script_id",
             "video_urls",
@@ -295,9 +297,22 @@
             "mark_agnes_clip"
           ],
           "docstring": ""
+        },
+        {
+          "name": "_generate_shot_clip",
+          "line": 50,
+          "args": [],
+          "calls": [
+            "AgnesOverloadedError",
+            "_orig_generate_shot_clip",
+            "time"
+          ],
+          "docstring": ""
         }
       ],
-      "env_vars": [],
+      "env_vars": [
+        "AGNES_NEW_SHOT_DEADLINE_MINUTES"
+      ],
       "tables": []
     },
     {
@@ -2063,7 +2078,7 @@
       "functions": [
         {
           "name": "get_candidates",
-          "line": 25,
+          "line": 29,
           "args": [],
           "calls": [
             "_orig_get_candidates",
@@ -2073,7 +2088,7 @@
         },
         {
           "name": "push_batch",
-          "line": 29,
+          "line": 33,
           "args": [
             "script",
             "start"
@@ -2083,12 +2098,15 @@
             "agnes_recently_active",
             "claim_kaggle",
             "get",
-            "say"
+            "say",
+            "strip"
           ],
           "docstring": ""
         }
       ],
-      "env_vars": [],
+      "env_vars": [
+        "KAGGLE_FALLBACK_ENABLED"
+      ],
       "tables": []
     },
     {
@@ -4609,15 +4627,6 @@
       "tables": [
         "trend_signals"
       ]
-    },
-    {
-      "path": "scripts/update_status.py",
-      "functions": [],
-      "env_vars": [
-        "SUPABASE_SECRET_KEY",
-        "SUPABASE_URL"
-      ],
-      "tables": []
     },
     {
       "path": "scripts/verify_run_output.py",
