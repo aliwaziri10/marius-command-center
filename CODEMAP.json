@@ -1,6 +1,6 @@
 {
   "generated_by": "generate_codemap.py",
-  "file_count": 37,
+  "file_count": 35,
   "env_vars": [
     "ACE_MUSIC_API_KEY",
     "AGNES_API_KEY",
@@ -12,7 +12,6 @@
     "CLIP_QA_ENABLED",
     "CLIP_QA_MAX_CALLS_PER_RUN",
     "CLIP_QA_MAX_REDO",
-    "COLLECT_ONLY",
     "DELETE_ORPHANS",
     "DRY_RUN",
     "EXPECTED_YOUTUBE_CHANNEL_TITLE",
@@ -20,11 +19,8 @@
     "GEMINI_API_KEY",
     "GITHUB_STEP_SUMMARY",
     "HF_TOKEN",
-    "KAGGLE_API_TOKEN",
     "KAGGLE_BATCH_SHOTS",
     "KAGGLE_BUDGET_MINUTES",
-    "KAGGLE_KEY",
-    "KAGGLE_TEST_MAX_MINUTES",
     "KAGGLE_USERNAME",
     "PIXABAY_API_KEY",
     "PROBE_POLL_MAX_SECONDS",
@@ -2156,169 +2152,6 @@
         }
       ],
       "env_vars": [],
-      "tables": []
-    },
-    {
-      "path": "scripts/kaggle_video_test/kernel_3way.py",
-      "functions": [
-        {
-          "name": "save",
-          "line": 181,
-          "args": [],
-          "calls": [
-            "dump",
-            "join",
-            "open"
-          ],
-          "docstring": ""
-        },
-        {
-          "name": "run",
-          "line": 186,
-          "args": [
-            "cmd"
-          ],
-          "calls": [
-            "run"
-          ],
-          "docstring": ""
-        },
-        {
-          "name": "run_worker",
-          "line": 206,
-          "args": [
-            "model",
-            "variant",
-            "limit_s"
-          ],
-          "calls": [
-            "Popen",
-            "append",
-            "deque",
-            "dict",
-            "join",
-            "kill",
-            "list",
-            "print",
-            "rstrip",
-            "time",
-            "wait"
-          ],
-          "docstring": ""
-        }
-      ],
-      "env_vars": [],
-      "tables": []
-    },
-    {
-      "path": "scripts/kaggle_video_test/run_3way.py",
-      "functions": [
-        {
-          "name": "sh",
-          "line": 22,
-          "args": [
-            "cmd",
-            "check"
-          ],
-          "calls": [
-            "exit",
-            "print",
-            "run",
-            "strip"
-          ],
-          "docstring": ""
-        },
-        {
-          "name": "push",
-          "line": 31,
-          "args": [
-            "user",
-            "ref"
-          ],
-          "calls": [
-            "copy",
-            "dump",
-            "exit",
-            "join",
-            "lower",
-            "makedirs",
-            "open",
-            "rmtree",
-            "sh"
-          ],
-          "docstring": ""
-        },
-        {
-          "name": "wait",
-          "line": 47,
-          "args": [
-            "ref"
-          ],
-          "calls": [
-            "lower",
-            "sh",
-            "sleep",
-            "time"
-          ],
-          "docstring": ""
-        },
-        {
-          "name": "compare",
-          "line": 60,
-          "args": [
-            "out_dir"
-          ],
-          "calls": [
-            "append",
-            "enumerate",
-            "exists",
-            "getcwd",
-            "isdir",
-            "join",
-            "len",
-            "listdir",
-            "makedirs",
-            "print",
-            "rmtree",
-            "sh",
-            "sorted"
-          ],
-          "docstring": ""
-        },
-        {
-          "name": "main",
-          "line": 86,
-          "args": [],
-          "calls": [
-            "compare",
-            "endswith",
-            "exists",
-            "exit",
-            "get",
-            "getcwd",
-            "join",
-            "load",
-            "makedirs",
-            "open",
-            "print",
-            "push",
-            "rmtree",
-            "sh",
-            "strip",
-            "sum",
-            "wait",
-            "walk"
-          ],
-          "docstring": ""
-        }
-      ],
-      "env_vars": [
-        "COLLECT_ONLY",
-        "KAGGLE_API_TOKEN",
-        "KAGGLE_KEY",
-        "KAGGLE_TEST_MAX_MINUTES",
-        "KAGGLE_USERNAME"
-      ],
       "tables": []
     },
     {
