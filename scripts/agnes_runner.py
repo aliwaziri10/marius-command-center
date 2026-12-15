@@ -1,19 +1,22 @@
 """
-Marius Command Center - Agnes runner (2026-12-15, rev 2).
+Marius Command Center - Agnes runner (2026-12-15, rev 3).
 
 Runs the existing Agnes video code (video_generation.py) unchanged, with these
 additions from engine_gate.py:
   1. Agnes only picks scripts that are unclaimed or already Agnes (never a Kaggle video),
      and only scripts whose narration file really exists.
   2. Every saved clip claims the video for Agnes and stamps "Agnes is generating now".
-  3. When Agnes's free queue is full it gives up after 3 short tries (about 3 minutes).
-  4. REV 2 - NO HALF-MADE SHOT LOST AT THE TIME LIMIT: a long shot is built from several
-     pieces that only exist inside one run until the whole shot is saved. If the run were
-     killed by the workflow time limit in the middle of a shot, that shot would restart from
-     zero. So once the run has been going for AGNES_NEW_SHOT_DEADLINE_MINUTES (default 270),
-     no NEW shot is started; the run finishes the shot it is on and ends cleanly. The next
-     run resumes from the last saved shot (the existing code already skips every saved,
-     verified clip, so nothing is ever generated twice).
+  3. REV 3 - PATIENCE WHEN AGNES IS BUSY: Agnes's free queue is often full for 10+ minutes
+     (HTTP 503 video_queue_full, nothing is consumed). Rev 1 gave up after 3 minutes, which
+     almost never catches a free moment. Now it keeps trying for about an hour per shot
+     (55 tries, 65 s apart, the same setting the Lawn Tales pipeline uses). The Actions time is
+     free because the repository is public. If Agnes is still full after that, the run ends
+     quietly and the next run tries again.
+  4. NO HALF-MADE SHOT LOST AT THE TIME LIMIT: a long shot is built from several pieces that
+     only exist inside one run until the whole shot is saved. Once the run has been going for
+     AGNES_NEW_SHOT_DEADLINE_MINUTES (default 270), no NEW shot is started; the run finishes
+     the shot it is on and ends cleanly. The next run resumes from the last saved shot (the
+     existing code already skips every saved, verified clip, so nothing is generated twice).
 """
 import os
 import sys
@@ -28,8 +31,8 @@ import engine_gate as gate
 START_TIME = time.time()
 NEW_SHOT_DEADLINE_MINUTES = int(os.environ.get("AGNES_NEW_SHOT_DEADLINE_MINUTES", "270"))
 
-agnes_client.AGNES_QUEUE_FULL_MAX_ATTEMPTS = 3
-agnes_client.AGNES_QUEUE_FULL_WAIT_SECONDS = 60
+agnes_client.AGNES_QUEUE_FULL_MAX_ATTEMPTS = int(os.environ.get("AGNES_QUEUE_FULL_MAX_ATTEMPTS", "55"))
+agnes_client.AGNES_QUEUE_FULL_WAIT_SECONDS = int(os.environ.get("AGNES_QUEUE_FULL_WAIT_SECONDS", "65"))
 
 vg.get_ready_scripts = gate.agnes_candidates
 
