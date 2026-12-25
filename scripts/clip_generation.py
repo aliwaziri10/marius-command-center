@@ -7,7 +7,7 @@ image (dormant continuity feature, kept for a possible future
 single-protagonist format), the continuity-anchor lookup, single-segment
 generation against Agnes (with the 3-tier content-policy fallback), the
 chain-extension logic for shots longer than one Agnes generation can
-produce, and the freeze-hold fit-to-duration fallback. Imports the Agnes
+produce, and the fit-to-duration fallback. Imports the Agnes
 HTTP contract from agnes_client.py and the prompt-building logic from
 prompt_builder.py rather than owning either.
 
@@ -318,7 +318,7 @@ def generate_shot_clip(shot, target_duration, out_path, setting_and_characters="
     chain_used = 0
 
     print(f"Shot needs {target_duration:.1f}s (over the ~{MAX_CLIP_SECONDS:.1f}s per-generation cap) - "
-          f"chaining real continuation clips for the remaining {remaining:.1f}s instead of freezing.")
+          f"chaining real continuation clips for the remaining {remaining:.1f}s.")
 
     # CHAIN BEATS (2026-09-19): one fail-soft LLM call per chained shot. None
     # means "use the old repeated-prompt behavior" - see beat_director.py.
@@ -346,12 +346,12 @@ def generate_shot_clip(shot, target_duration, out_path, setting_and_characters="
                 last_chain_error = e
                 if chain_attempt < 2:
                     print(f"Chain-extension segment {chain_used + 1} failed on attempt "
-                          f"{chain_attempt + 1}/3 ({e}) - retrying before falling back to a freeze-hold.")
+                          f"{chain_attempt + 1}/3 ({e}) - retrying.")
                     time.sleep(6)
 
         if not segment_ok:
             print(f"Chain-extension segment {chain_used + 1} failed after retry ({last_chain_error}) - "
-                  f"falling back to a freeze-hold for the remaining {remaining:.1f}s instead of losing the whole shot.")
+                  f"stretching the existing footage over the remaining {remaining:.1f}s instead of losing the whole shot.")
             break
 
         segment_paths.append(seg_out_path)
@@ -378,10 +378,16 @@ def generate_shot_clip(shot, target_duration, out_path, setting_and_characters="
 
 
 def fit_clip_to_duration(clip, target):
+    """NO-FREEZE FIX (2026-12-25): a short clip used to hold its last frame
+    while narration kept playing. Now the footage keeps moving: slowed down
+    (never below half speed), then replayed from the start if still short.
+    Forward-only, so ffmpeg reading stays fast."""
     if clip.duration >= target:
         return clip.subclipped(0, target)
 
-    extra = target - clip.duration
-    freeze_frame = clip.to_ImageClip(t=max(clip.duration - 1 / FRAME_RATE, 0))
-    freeze_frame = freeze_frame.with_duration(extra).with_fps(FRAME_RATE)
-    return concatenate_videoclips([clip, freeze_frame])
+    speed = max(clip.duration / target, 0.5)
+    span = max(clip.duration - 1 / FRAME_RATE, 1 / FRAME_RATE)
+    out = clip.without_audio().time_transform(lambda t: (t * speed) % span).with_duration(target)
+    if clip.audio is not None:
+        out = out.with_audio(clip.audio)
+    return out
