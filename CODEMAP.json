@@ -1230,14 +1230,14 @@
             "target"
           ],
           "calls": [
-            "concatenate_videoclips",
             "max",
             "subclipped",
-            "to_ImageClip",
+            "time_transform",
+            "with_audio",
             "with_duration",
-            "with_fps"
+            "without_audio"
           ],
-          "docstring": ""
+          "docstring": "NO-FREEZE FIX (2026-12-25): a short clip used to hold its last frame"
         }
       ],
       "env_vars": [
