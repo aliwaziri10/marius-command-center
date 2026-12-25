@@ -2110,7 +2110,7 @@
       "functions": [
         {
           "name": "get_candidates",
-          "line": 29,
+          "line": 33,
           "args": [],
           "calls": [
             "_orig_get_candidates",
@@ -2120,7 +2120,7 @@
         },
         {
           "name": "push_batch",
-          "line": 33,
+          "line": 37,
           "args": [
             "script",
             "start"
