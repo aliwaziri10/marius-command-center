@@ -13,6 +13,10 @@ Runs the existing Kaggle video code (kaggle_clips.py) unchanged, with the
      unacceptable). Until KAGGLE_FALLBACK_ENABLED=1 is set in kaggle_clips.yml, Kaggle starts
      no new batch at all. Collecting and assembling anything already on Kaggle still works.
 A video Kaggle already started keeps going on Kaggle until it is finished.
+
+2026-12-25 PAUSED (Zia's instruction): Kaggle starts, then sits idle and holds up Agnes.
+This script now exits at once, so it does no collecting, assembling or new batches.
+To resume, set KAGGLE_PAUSED = False below.
 """
 import os
 import sys
@@ -50,5 +54,10 @@ def push_batch(script, start):
 kc.get_candidates = get_candidates
 kc.push_batch = push_batch
 
+KAGGLE_PAUSED = True
+
 if __name__ == "__main__":
+    if KAGGLE_PAUSED:
+        kc.say("Kaggle is paused. Nothing to do.")
+        sys.exit(0)
     kc.main()
