@@ -4,6 +4,7 @@
   "env_vars": [
     "ACE_MUSIC_API_KEY",
     "AGNES_API_KEY",
+    "AGNES_CLIP_BATCH_LIMIT",
     "AGNES_NEW_SHOT_DEADLINE_MINUTES",
     "AGNES_QUEUE_FULL_MAX_ATTEMPTS",
     "AGNES_QUEUE_FULL_WAIT_SECONDS",
@@ -287,8 +288,30 @@
       "path": "scripts/agnes_runner.py",
       "functions": [
         {
+          "name": "_segment",
+          "line": 59,
+          "args": [
+            "shot",
+            "segment_duration",
+            "out_path"
+          ],
+          "calls": [
+            "_BusyMidShot",
+            "_orig_segment",
+            "append",
+            "basename",
+            "download_to_file",
+            "object_exists",
+            "print",
+            "splitext",
+            "str",
+            "upload_file"
+          ],
+          "docstring": ""
+        },
+        {
           "name": "_save_progress",
-          "line": 42,
+          "line": 91,
           "args": [
             "script_id",
             "video_urls",
@@ -296,23 +319,28 @@
           ],
           "calls": [
             "_orig_save_progress",
+            "delete_object",
             "mark_agnes_clip"
           ],
           "docstring": ""
         },
         {
           "name": "_generate_shot_clip",
-          "line": 53,
+          "line": 107,
           "args": [],
           "calls": [
             "AgnesOverloadedError",
             "_orig_generate_shot_clip",
-            "time"
+            "get",
+            "str",
+            "time",
+            "update"
           ],
           "docstring": ""
         }
       ],
       "env_vars": [
+        "AGNES_CLIP_BATCH_LIMIT",
         "AGNES_NEW_SHOT_DEADLINE_MINUTES",
         "AGNES_QUEUE_FULL_MAX_ATTEMPTS",
         "AGNES_QUEUE_FULL_WAIT_SECONDS"
