@@ -9,11 +9,14 @@ concurrency:
 permissions:
   contents: read
   issues: write
+  actions: write
 jobs:
   agnes-clips:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 345
     steps:
+      - name: Note start time
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Set up Python
@@ -44,6 +47,15 @@ jobs:
           B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
           B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
         run: python scripts/agnes_runner.py
+      - name: Start the next run straight away
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Only chain after a real working run (10+ minutes), so an empty queue does not loop.
+          if [ $(( $(date +%s) - STARTED )) -ge 600 ]; then
+            gh workflow run agnes_clips.yml --repo "${{ github.repository }}"
+          fi
       - name: Open issue on failure
         if: failure()
         env:
