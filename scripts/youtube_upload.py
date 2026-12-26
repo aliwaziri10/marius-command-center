@@ -254,7 +254,7 @@ def upload_to_youtube(access_token, video_path, title, description):
             "categoryId": "27",
         },
         "status": {
-            "privacyStatus": "public",
+            "privacyStatus": "private",
             "selfDeclaredMadeForKids": False,
             "containsSyntheticMedia": True,
         },
