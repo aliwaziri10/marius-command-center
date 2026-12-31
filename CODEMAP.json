@@ -1,6 +1,6 @@
 {
   "generated_by": "generate_codemap.py",
-  "file_count": 33,
+  "file_count": 34,
   "env_vars": [
     "ACE_MUSIC_API_KEY",
     "AGNES_API_KEY",
@@ -1386,6 +1386,30 @@
         "CLIP_QA_MAX_REDO",
         "GEMINI_API_KEY"
       ],
+      "tables": []
+    },
+    {
+      "path": "scripts/dialogue_test.py",
+      "functions": [
+        {
+          "name": "main",
+          "line": 27,
+          "args": [],
+          "calls": [
+            "create_agnes_task",
+            "get",
+            "open",
+            "poll_agnes_task",
+            "print",
+            "raise_for_status",
+            "run",
+            "split",
+            "write"
+          ],
+          "docstring": ""
+        }
+      ],
+      "env_vars": [],
       "tables": []
     },
     {
