@@ -9,6 +9,7 @@ import edge_tts
 from supabase import create_client
 from pydub import AudioSegment
 from pydub.effects import normalize as pydub_normalize
+from pydub.silence import detect_leading_silence
 
 # --- Config from GitHub Actions secrets ---
 SUPABASE_URL = os.environ["SUPABASE_URL"]
@@ -27,9 +28,17 @@ VOICE = "en-US-ChristopherNeural"
 RATE = "+6%"  # NARRATION PACING FIX (2026-10-08): was -5%, reported as too slow
 
 # Pause after EVERY sentence, per Zia's explicit instruction - not just
-# paragraph breaks. 1-2s per pause.
+# paragraph breaks.
 PAUSE_SECONDS_MIN = 0.35  # NARRATION PACING FIX (2026-10-08): was 1.0-2.0s after every sentence
 PAUSE_SECONDS_MAX = 0.5
+
+# LONG-PAUSE FIX (2026-12-31): every edge-tts clip carries its own silence at
+# the start and (mostly) the end. It was added on top of the pause above, so
+# the real gaps measured about 1.5s (165 gaps over 1.2s in cb18b7c2). Trim it,
+# keeping a small margin so no word is clipped.
+SILENCE_THRESHOLD_DBFS = -45
+KEEP_LEAD_MS = 50
+KEEP_TAIL_MS = 80
 
 # STUTTER/DUPLICATE GUARD: carried over from prior engines. Sanity-checks a
 # synthesized sentence's duration against a rough expected speaking pace for
@@ -137,6 +146,15 @@ def _max_plausible_duration(text):
     return (word_count / MIN_PLAUSIBLE_WORDS_PER_SECOND) + DURATION_SLACK_SECONDS
 
 
+def _trim_edge_silence(clip):
+    """Removes the silence the TTS service puts around a sentence."""
+    lead = detect_leading_silence(clip, silence_threshold=SILENCE_THRESHOLD_DBFS)
+    tail = detect_leading_silence(clip.reverse(), silence_threshold=SILENCE_THRESHOLD_DBFS)
+    start = max(lead - KEEP_LEAD_MS, 0)
+    end = len(clip) - max(tail - KEEP_TAIL_MS, 0)
+    return clip[start:end] if end > start else clip
+
+
 async def _synthesize_edge(text, out_path):
     communicate = edge_tts.Communicate(text, VOICE, rate=RATE)
     await communicate.save(out_path)
@@ -162,7 +180,7 @@ def synthesize_sentence(text, tmp_path):
         last_duration = duration_seconds
 
         if duration_seconds <= max_plausible:
-            return clip
+            return _trim_edge_silence(clip)
 
         print(f"TTS output for sentence looks like a stutter/duplicate "
               f"({duration_seconds:.1f}s, expected under {max_plausible:.1f}s for "
@@ -172,7 +190,7 @@ def synthesize_sentence(text, tmp_path):
     print(f"Sentence still looks anomalous after {MAX_SENTENCE_TTS_ATTEMPTS} attempts "
           f"({last_duration:.1f}s) - using the last attempt anyway rather than blocking the whole run: "
           f"{text[:80]!r}")
-    return clip
+    return _trim_edge_silence(clip)
 
 
 def synthesize_with_pauses(narration_text):
