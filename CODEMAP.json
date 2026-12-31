@@ -2265,7 +2265,7 @@
       "functions": [
         {
           "name": "_merge_short_segments",
-          "line": 93,
+          "line": 102,
           "args": [
             "segments"
           ],
@@ -2279,7 +2279,7 @@
         },
         {
           "name": "split_into_segments",
-          "line": 106,
+          "line": 115,
           "args": [
             "narration_text"
           ],
@@ -2298,7 +2298,7 @@
         },
         {
           "name": "_max_plausible_duration",
-          "line": 135,
+          "line": 144,
           "args": [
             "text"
           ],
@@ -2310,8 +2310,22 @@
           "docstring": ""
         },
         {
+          "name": "_trim_edge_silence",
+          "line": 149,
+          "args": [
+            "clip"
+          ],
+          "calls": [
+            "detect_leading_silence",
+            "len",
+            "max",
+            "reverse"
+          ],
+          "docstring": "Removes the silence the TTS service puts around a sentence."
+        },
+        {
           "name": "_synthesize_edge",
-          "line": 140,
+          "line": 158,
           "args": [
             "text",
             "out_path"
@@ -2324,7 +2338,7 @@
         },
         {
           "name": "synthesize_sentence",
-          "line": 145,
+          "line": 163,
           "args": [
             "text",
             "tmp_path"
@@ -2332,6 +2346,7 @@
           "calls": [
             "_max_plausible_duration",
             "_synthesize_edge",
+            "_trim_edge_silence",
             "from_file",
             "len",
             "print",
@@ -2343,7 +2358,7 @@
         },
         {
           "name": "synthesize_with_pauses",
-          "line": 178,
+          "line": 196,
           "args": [
             "narration_text"
           ],
@@ -2360,7 +2375,7 @@
         },
         {
           "name": "_assign_shots_to_sentences",
-          "line": 196,
+          "line": 214,
           "args": [
             "sentences",
             "shot_list"
@@ -2379,7 +2394,7 @@
         },
         {
           "name": "synthesize_per_sentence_with_shot_durations",
-          "line": 244,
+          "line": 262,
           "args": [
             "narration_text",
             "shot_list"
@@ -2401,7 +2416,7 @@
         },
         {
           "name": "narrate_one_script",
-          "line": 288,
+          "line": 306,
           "args": [
             "supabase",
             "script"
@@ -2429,7 +2444,7 @@
         },
         {
           "name": "main",
-          "line": 343,
+          "line": 361,
           "args": [],
           "calls": [
             "create_client",
